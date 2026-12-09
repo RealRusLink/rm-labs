@@ -13,6 +13,7 @@ rectangle "Система обліку інвентаря" {
     portout "notify out" as nt
 
     package "API Controllers" as apic {
+      component "Authentication middleware" as am
       component "Router" as ro
       component "AccountController" as ca
       component "CatalogController" as cc
@@ -41,7 +42,8 @@ rectangle "Система обліку інвентаря" {
 }
 
 component "Notification Provider" <<external>> as np
-
+component "Telegram" <<external>> as t
+t --> ui : token injection
 interface "REST /api" as ir
 interface "INotify" as it
 interface "Notify API" as ia
@@ -92,4 +94,5 @@ db -() iq
 sn --> nt
 nt --( ia
 np -() ia
+am <.. ro
 @enduml
