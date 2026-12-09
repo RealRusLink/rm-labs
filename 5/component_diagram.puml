@@ -1,0 +1,95 @@
+@startuml
+actor "Користувач" as us
+
+rectangle "Система обліку інвентаря" {
+
+  component "Web UI" as ui {
+    portout "HTTP out" as ho
+  }
+
+  component "Backend" as be {
+    portin "HTTP in" as hi
+    portout "SQL out" as sq
+    portout "notify out" as nt
+
+    package "API Controllers" as apic {
+      component "Router" as ro
+      component "AccountController" as ca
+      component "CatalogController" as cc
+      component "GameController" as cg
+      component "InventoryController" as ci
+    }
+
+    package "Services" as ps {
+      component "AccountService" as sa
+      component "CatalogService" as sc
+      component "GameService" as sg
+      component "InventoryService" as si
+      component "NotificationService" as sn
+    }
+
+    package "Data access" as pd {
+      component "UserRepository" as ru
+      component "CatalogRepository" as rc
+      component "ItemRepository" as ri
+      component "GameRepository" as rg
+      component "CharacterRepository" as rh
+      component "InventoryRepository" as rv
+    }
+  }
+  database "DB" as db
+}
+
+component "Notification Provider" <<external>> as np
+
+interface "REST /api" as ir
+interface "INotify" as it
+interface "Notify API" as ia
+interface "SQL" as iq
+
+us --> ui
+ui --> ho
+ho --( ir
+hi -() ir
+hi --> ro
+
+ro ..> ca
+ro ..> cc
+ro ..> cg
+ro ..> ci
+
+ca ..> sa
+cc ..> sc
+cg ..> sg
+ci ..> si
+
+si ..> sg 
+si --( it
+sn -() it
+
+sa ..> ru
+sc ..> rc
+sc ..> ri
+sc ..> ru
+sg ..> rg
+sg ..> rh
+sg ..> rc
+sg ..> ru
+si ..> rv
+si ..> rh
+si ..> rc
+si ..> ri
+
+ru --> sq
+rc --> sq
+ri --> sq
+rg --> sq
+rh --> sq
+rv --> sq
+sq --( iq
+db -() iq
+
+sn --> nt
+nt --( ia
+np -() ia
+@enduml
